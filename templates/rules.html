@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Security Rules - SecureScope</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .navbar {
+            background: #020617;
+            padding: 18px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .nav-links a:hover {
+            color: #38bdf8;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #94a3b8;
+        }
+
+        .rules-container {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #020617;
+            color: #94a3b8;
+            text-align: left;
+            padding: 16px;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 16px;
+            border-top: 1px solid #1e293b;
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: #172033;
+        }
+
+        .rule-id {
+            color: #38bdf8;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .rule-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .description {
+            color: #94a3b8;
+            line-height: 1.5;
+            max-width: 350px;
+        }
+
+        .category {
+            color: #cbd5e1;
+        }
+
+        .severity {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .critical {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .high {
+            background: #9a3412;
+            color: #fed7aa;
+        }
+
+        .medium {
+            background: #854d0e;
+            color: #fef08a;
+        }
+
+        .low {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .info {
+            background: #1e3a8a;
+            color: #bfdbfe;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .enabled {
+            color: #4ade80;
+        }
+
+        .disabled {
+            color: #f87171;
+        }
+
+        .toggle-btn {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .disable-btn {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .enable-btn {
+            background: #166534;
+            color: #bbf7d0;
+        }
+
+        .toggle-btn:hover {
+            opacity: 0.8;
+        }
+
+        .flash {
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #1e3a8a;
+            color: #bfdbfe;
+        }
+
+        @media (max-width: 800px) {
+
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .container {
+                margin-top: 25px;
+            }
+
+        }
+
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+<script defer src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</head>
+
+<body class="soc-page page-rules">
+
+    <header class="soc-nav"><a class="soc-brand" href="/"><span class="soc-mark">◈</span> SECURESCOPE <small>2.0</small></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/dashboard/">Dashboard</a><a href="/assessment">Assessment</a><a href="/findings/">Findings</a><a href="/history/">History</a><a href="/rules/">Rules</a></nav></header>
+
+
+    <div class="container">
+
+        <div class="header">
+
+            <h1>
+                Security Rule Management
+            </h1>
+
+            <p>
+                Manage the detection rules used by the SecureScope
+                security assessment engine.
+            </p>
+
+        </div>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="flash">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <div class="rules-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Rule ID
+                        </th>
+
+                        <th>
+                            Rule
+                        </th>
+
+                        <th>
+                            Category
+                        </th>
+
+                        <th>
+                            Severity
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for rule in rules %}
+
+                    <tr>
+
+                        <td>
+
+                            <span class="rule-id">
+                                {{ rule.id }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <div class="rule-name">
+                                {{ rule.name }}
+                            </div>
+
+                            <div class="description">
+                                {{ rule.description }}
+                            </div>
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="category">
+                                {{ rule.category }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <span
+                                class="severity {{ rule.severity|lower }}"
+                            >
+                                {{ rule.severity }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if rule.enabled %}
+
+                                <span class="status enabled">
+                                    ● Enabled
+                                </span>
+
+                            {% else %}
+
+                                <span class="status disabled">
+                                    ● Disabled
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <form
+                                method="POST"
+                                action="/rules/toggle/{{ rule.id }}"
+                            >
+
+                                {% if rule.enabled %}
+
+                                    <button
+                                        type="submit"
+                                        class="toggle-btn disable-btn"
+                                    >
+                                        Disable
+                                    </button>
+
+                                {% else %}
+
+                                    <button
+                                        type="submit"
+                                        class="toggle-btn enable-btn"
+                                    >
+                                        Enable
+                                    </button>
+
+                                {% endif %}
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

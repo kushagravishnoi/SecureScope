@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SecureScope{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+<script defer src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</head>
+
+<body class="soc-page page-base">
+
+    <header class="soc-nav"><a class="soc-brand" href="/"><span class="soc-mark">◈</span> SECURESCOPE <small>2.0</small></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/dashboard/">Dashboard</a><a href="/assessment">Assessment</a><a href="/findings/">Findings</a><a href="/history/">History</a><a href="/rules/">Rules</a></nav></header>
+
+
+    <main>
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+
+    <footer>
+
+        <p>SecureScope © 2026</p>
+
+        <p>
+            For authorized security assessments only.
+        </p>
+
+    </footer>
+
+</body>
+
+</html>

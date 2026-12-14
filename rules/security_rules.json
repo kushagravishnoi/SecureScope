@@ -1,0 +1,160 @@
+{
+    "version": "1.0",
+    "rules": [
+        {
+            "id": "NET-001",
+            "name": "Telnet Service Exposed",
+            "category": "Network Service",
+            "severity": "HIGH",
+            "enabled": true,
+            "condition": {
+                "type": "port",
+                "port": 23
+            },
+            "description": "Telnet is an insecure remote administration protocol and does not provide encrypted communication by default.",
+            "recommendation": "Disable Telnet and use SSH for secure remote administration."
+        },
+        {
+            "id": "NET-002",
+            "name": "FTP Service Exposed",
+            "category": "Network Service",
+            "severity": "MEDIUM",
+            "enabled": true,
+            "condition": {
+                "type": "port",
+                "port": 21
+            },
+            "description": "FTP does not provide encrypted communication by default.",
+            "recommendation": "Use SFTP or FTPS instead of unencrypted FTP."
+        },
+        {
+            "id": "NET-003",
+            "name": "MySQL Database Exposed",
+            "category": "Database Exposure",
+            "severity": "HIGH",
+            "enabled": true,
+            "condition": {
+                "type": "port",
+                "port": 3306
+            },
+            "description": "A MySQL database service is accessible through a network port.",
+            "recommendation": "Restrict MySQL access using firewall rules and allow only trusted systems."
+        },
+        {
+            "id": "NET-004",
+            "name": "PostgreSQL Database Exposed",
+            "category": "Database Exposure",
+            "severity": "HIGH",
+            "enabled": true,
+            "condition": {
+                "type": "port",
+                "port": 5432
+            },
+            "description": "A PostgreSQL database service is accessible through a network port.",
+            "recommendation": "Restrict PostgreSQL access to trusted systems or networks."
+        },
+        {
+            "id": "NET-005",
+            "name": "RDP Service Exposed",
+            "category": "Remote Access",
+            "severity": "MEDIUM",
+            "enabled": true,
+            "condition": {
+                "type": "port",
+                "port": 3389
+            },
+            "description": "Remote Desktop Protocol is accessible through a network port.",
+            "recommendation": "Restrict RDP access to trusted networks or use a VPN."
+        },
+        {
+            "id": "NET-006",
+            "name": "SSH Service Detected",
+            "category": "Remote Access",
+            "severity": "INFO",
+            "enabled": true,
+            "condition": {
+                "type": "port",
+                "port": 22
+            },
+            "description": "SSH is commonly used for secure remote administration.",
+            "recommendation": "Use key-based authentication and restrict SSH access where possible."
+        },
+        {
+            "id": "WEB-001",
+            "name": "Missing Content-Security-Policy",
+            "category": "HTTP Security",
+            "severity": "MEDIUM",
+            "enabled": true,
+            "condition": {
+                "type": "missing_header",
+                "header": "Content-Security-Policy"
+            },
+            "description": "The web application does not provide a Content-Security-Policy header.",
+            "recommendation": "Implement a suitable Content-Security-Policy based on the application's requirements."
+        },
+        {
+            "id": "WEB-002",
+            "name": "Missing X-Content-Type-Options",
+            "category": "HTTP Security",
+            "severity": "LOW",
+            "enabled": true,
+            "condition": {
+                "type": "missing_header",
+                "header": "X-Content-Type-Options"
+            },
+            "description": "The server does not explicitly prevent MIME type sniffing.",
+            "recommendation": "Set X-Content-Type-Options to nosniff."
+        },
+        {
+            "id": "WEB-003",
+            "name": "Missing X-Frame-Options",
+            "category": "HTTP Security",
+            "severity": "LOW",
+            "enabled": true,
+            "condition": {
+                "type": "missing_header",
+                "header": "X-Frame-Options"
+            },
+            "description": "The server does not provide an X-Frame-Options header.",
+            "recommendation": "Configure X-Frame-Options or an appropriate CSP frame-ancestors policy."
+        },
+        {
+            "id": "WEB-004",
+            "name": "Missing Referrer-Policy",
+            "category": "HTTP Security",
+            "severity": "LOW",
+            "enabled": true,
+            "condition": {
+                "type": "missing_header",
+                "header": "Referrer-Policy"
+            },
+            "description": "The server does not define a Referrer-Policy.",
+            "recommendation": "Configure an appropriate Referrer-Policy."
+        },
+        {
+            "id": "TLS-001",
+            "name": "Invalid TLS Certificate",
+            "category": "TLS",
+            "severity": "HIGH",
+            "enabled": true,
+            "condition": {
+                "type": "tls_invalid"
+            },
+            "description": "The TLS certificate does not appear to be valid.",
+            "recommendation": "Install a valid certificate issued by a trusted certificate authority."
+        },
+        {
+            "id": "TLS-002",
+            "name": "TLS Certificate Expiring Soon",
+            "category": "TLS",
+            "severity": "MEDIUM",
+            "enabled": true,
+            "condition": {
+                "type": "tls_expiring",
+                "days": 30
+            },
+            "description": "The TLS certificate is approaching its expiration date.",
+            "recommendation": "Renew the certificate before its expiration date."
+        }
+    ]
+}

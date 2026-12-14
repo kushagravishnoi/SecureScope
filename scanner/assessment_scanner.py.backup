@@ -1,0 +1,322 @@
+from database.database import get_connection
+from scanner.asset_scanner import save_asset
+from scanner.port_scanner import scan_common_ports
+
+from analyzer.security_analyzer import analyze_security
+from analyzer.risk_engine import calculate_risk, get_risk_level
+
+
+def create_assessment(project_id, target):
+    """
+    Create a new network assessment.
+    """
+
+    connection = get_connection()
+
+    cursor = connection.execute(
+        """
+        INSERT INTO assessments
+        (project_id, target, target_type, status)
+        VALUES (?, ?, ?, ?)
+        """,
+        (
+            project_id,
+            target,
+            "host",
+            "running"
+        )
+    )
+
+    assessment_id = cursor.lastrowid
+
+    connection.commit()
+    connection.close()
+
+    return assessment_id
+
+
+def complete_assessment(assessment_id):
+    """
+    Mark assessment as completed.
+    """
+
+    connection = get_connection()
+
+    connection.execute(
+        """
+        UPDATE assessments
+        SET status = 'completed',
+            completed_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+        """,
+        (assessment_id,)
+    )
+
+    connection.commit()
+    connection.close()
+
+
+def save_port_result(asset_id, result):
+    """
+    Save scanned port information.
+    """
+
+    connection = get_connection()
+
+    connection.execute(
+        """
+        INSERT INTO ports
+        (
+            asset_id,
+            port,
+            protocol,
+            state,
+            service,
+            version,
+            banner
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            asset_id,
+            result["port"],
+            result.get("protocol", "TCP"),
+            result.get("state", "open"),
+            result.get("service", "Unknown"),
+            result.get("version", ""),
+            result.get("banner", "")
+        )
+    )
+
+    connection.commit()
+    connection.close()
+
+
+def save_finding(
+    assessment_id,
+    asset_id,
+    finding
+):
+    """
+    Save a security finding to the database.
+    """
+
+    connection = get_connection()
+
+    connection.execute(
+        """
+        INSERT INTO findings
+        (
+            assessment_id,
+            asset_id,
+            title,
+            description,
+            severity,
+            evidence,
+            recommendation,
+            status
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            assessment_id,
+            asset_id,
+            finding["title"],
+            finding.get("description", ""),
+            finding.get("severity", "INFO"),
+            finding.get("evidence", ""),
+            finding.get("recommendation", ""),
+            "Open"
+        )
+    )
+
+    connection.commit()
+    connection.close()
+
+
+def run_assessment(project_id, target):
+    """
+    Complete network security assessment.
+
+    Pipeline:
+
+        Create Assessment
+              ↓
+        Asset Discovery
+              ↓
+        Port Scan
+              ↓
+        Security Analysis
+              ↓
+        Risk Analysis
+              ↓
+        Save Findings
+              ↓
+        Complete Assessment
+    """
+
+    print("=" * 60)
+    print("           SECURESCOPE NETWORK ASSESSMENT")
+    print("=" * 60)
+
+    print(f"Target: {target}")
+
+    # ==========================================
+    # STEP 1 — CREATE ASSESSMENT
+    # ==========================================
+
+    assessment_id = create_assessment(
+        project_id,
+        target
+    )
+
+    print(
+        f"\n[+] Assessment created: "
+        f"{assessment_id}"
+    )
+
+    # ==========================================
+    # STEP 2 — ASSET DISCOVERY
+    # ==========================================
+
+    print("\n[+] Discovering asset...")
+
+    asset_id = save_asset(
+        assessment_id,
+        target
+    )
+
+    print(
+        f"[+] Asset created: "
+        f"{asset_id}"
+    )
+
+    # ==========================================
+    # STEP 3 — PORT SCANNING
+    # ==========================================
+
+    print("\n[+] Scanning common TCP ports...")
+
+    results = scan_common_ports(
+        target
+    )
+
+    print(
+        f"[+] Open ports found: "
+        f"{len(results)}"
+    )
+
+    # ==========================================
+    # STEP 4 — SAVE PORT RESULTS
+    # ==========================================
+
+    for result in results:
+
+        print(
+            f"    {result['port']}/TCP "
+            f"→ {result.get('service', 'Unknown')}"
+        )
+
+        save_port_result(
+            asset_id,
+            result
+        )
+
+    # ==========================================
+    # STEP 5 — SECURITY ANALYSIS
+    # ==========================================
+
+    print("\n[+] Running security analysis...")
+
+    findings = analyze_security(
+        ports=results
+    )
+
+    print(
+        f"[+] Security findings: "
+        f"{len(findings)}"
+    )
+
+    # ==========================================
+    # STEP 6 — SAVE FINDINGS
+    # ==========================================
+
+    for finding in findings:
+
+        save_finding(
+            assessment_id,
+            asset_id,
+            finding
+        )
+
+        print(
+            f"    [!] "
+            f"[{finding['severity']}] "
+            f"{finding['title']}"
+        )
+
+    # ==========================================
+    # STEP 7 — RISK ANALYSIS
+    # ==========================================
+
+    risk_score = calculate_risk(
+        findings
+    )
+
+    risk_level = get_risk_level(
+        risk_score
+    )
+
+    print("\n[+] Risk Analysis")
+
+    print(
+        f"    Risk Score : "
+        f"{risk_score}"
+    )
+
+    print(
+        f"    Risk Level : "
+        f"{risk_level}"
+    )
+
+    # ==========================================
+    # STEP 8 — COMPLETE ASSESSMENT
+    # ==========================================
+
+    complete_assessment(
+        assessment_id
+    )
+
+    print(
+        "\n[+] Assessment completed."
+    )
+
+    print("=" * 60)
+
+    return {
+        "assessment_id": assessment_id,
+        "asset_id": asset_id,
+        "target": target,
+        "open_ports": len(results),
+        "findings": len(findings),
+        "risk_score": risk_score,
+        "risk_level": risk_level
+    }
+
+
+# ==========================================
+# TEST PROGRAM
+# ==========================================
+
+if __name__ == "__main__":
+
+    project_id = 1
+    target = "127.0.0.1"
+
+    result = run_assessment(
+        project_id,
+        target
+    )
+
+    print("\nAssessment Summary:")
+    print(result)

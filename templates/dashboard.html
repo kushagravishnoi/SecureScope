@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SecureScope Dashboard</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+<script defer src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</head>
+
+<body class="soc-page page-dashboard">
+
+<!-- ==========================================
+     NAVBAR
+========================================== -->
+
+<header class="soc-nav"><a class="soc-brand" href="/"><span class="soc-mark">◈</span> SECURESCOPE <small>2.0</small></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/dashboard/">Dashboard</a><a href="/assessment">Assessment</a><a href="/findings/">Findings</a><a href="/history/">History</a><a href="/rules/">Rules</a></nav></header>
+
+
+<!-- ==========================================
+     MAIN CONTAINER
+========================================== -->
+
+<div class="dashboard-container">
+
+
+    <!-- ======================================
+         HEADER
+    ====================================== -->
+
+    <div class="dashboard-header">
+
+        <div>
+
+            <h1>
+                Security Dashboard
+            </h1>
+
+            <p>
+                SecureScope Security Assessment
+                Overview
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         QUICK ACTIONS
+    ====================================== -->
+
+    <div class="dashboard-actions">
+
+        <a
+            href="/assessment"
+            class="dashboard-action-btn primary-action"
+        >
+            🔍 New Assessment
+        </a>
+
+        <a
+            href="/history/"
+            class="dashboard-action-btn"
+        >
+            📋 Scan History
+        </a>
+
+        <a
+            href="/findings/"
+            class="dashboard-action-btn"
+        >
+            ⚠️ View Findings
+        </a>
+
+    </div>
+
+
+    <!-- ======================================
+         STAT CARDS
+    ====================================== -->
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+
+            <div class="card-title">
+                Total Assessments
+            </div>
+
+            <div class="card-value">
+                {{ total_assessments }}
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="card-title">
+                Total Findings
+            </div>
+
+            <div class="card-value">
+                {{ total_findings }}
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="card-title">
+                Open Ports
+            </div>
+
+            <div class="card-value">
+                {{ total_open_ports }}
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="card-title">
+                Critical Findings
+            </div>
+
+            <div class="card-value critical-number">
+                {{ severity["CRITICAL"] }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         SEVERITY SECTION
+    ====================================== -->
+
+    <div class="dashboard-section">
+
+        <h2>
+            Finding Severity Distribution
+        </h2>
+
+        <div class="severity-grid">
+
+            <div class="severity-card critical">
+
+                <span>
+                    Critical
+                </span>
+
+                <strong>
+                    {{ severity["CRITICAL"] }}
+                </strong>
+
+            </div>
+
+
+            <div class="severity-card high">
+
+                <span>
+                    High
+                </span>
+
+                <strong>
+                    {{ severity["HIGH"] }}
+                </strong>
+
+            </div>
+
+
+            <div class="severity-card medium">
+
+                <span>
+                    Medium
+                </span>
+
+                <strong>
+                    {{ severity["MEDIUM"] }}
+                </strong>
+
+            </div>
+
+
+            <div class="severity-card low">
+
+                <span>
+                    Low
+                </span>
+
+                <strong>
+                    {{ severity["LOW"] }}
+                </strong>
+
+            </div>
+
+
+            <div class="severity-card info">
+
+                <span>
+                    Info
+                </span>
+
+                <strong>
+                    {{ severity["INFO"] }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         RECENT ASSESSMENTS
+    ====================================== -->
+
+    <div class="dashboard-section">
+
+        <div class="section-header">
+
+            <h2>
+                Recent Assessments
+            </h2>
+
+            <a
+                href="/history/"
+                class="view-all-link"
+            >
+                View Full History →
+            </a>
+
+        </div>
+
+
+        {% if recent_assessments %}
+
+        <div class="table-container">
+
+            <table class="dashboard-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            ID
+                        </th>
+
+                        <th>
+                            Target
+                        </th>
+
+                        <th>
+                            Type
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Findings
+                        </th>
+
+                        <th>
+                            Risk
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th>
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for assessment in recent_assessments %}
+
+                    <tr>
+
+                        <td>
+                            #{{ assessment["id"] }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ assessment["target"] }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ assessment["target_type"] }}
+                        </td>
+
+                        <td>
+
+                            <span class="status-badge">
+
+                                {{ assessment["status"] }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ assessment["finding_count"] }}
+                        </td>
+
+                        <td>
+
+                            <span
+                                class="
+                                risk-badge
+                                risk-{{ assessment['risk_level']|lower }}
+                                "
+                            >
+
+                                {{ assessment["risk_level"] }}
+
+                                ({{ assessment["risk_score"] }})
+
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ assessment["started_at"] }}
+                        </td>
+
+                        <td>
+
+                            <div class="table-actions">
+
+                                <a
+                                    href="/history/scan/{{ assessment['id'] }}"
+                                    class="action-link"
+                                >
+                                    View
+                                </a>
+
+                                <a
+                                    href="/reports/generate/{{ assessment['id'] }}"
+                                    class="action-link pdf-action"
+                                >
+                                    📄 PDF
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <h3>
+                No assessments yet
+            </h3>
+
+            <p>
+                Start your first security assessment
+                to see results here.
+            </p>
+
+            <a
+                href="/assessment"
+                class="dashboard-action-btn"
+            >
+                Start Assessment
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

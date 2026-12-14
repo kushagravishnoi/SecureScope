@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta charset="UTF-8">
+
+    <title>Scan Comparison - SecureScope</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .navbar {
+            background: #111827;
+            color: white;
+            padding: 18px 30px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .metric {
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric h3 {
+            margin-top: 0;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .change {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .positive {
+            color: #b91c1c;
+        }
+
+        .negative {
+            color: #166534;
+        }
+
+        .neutral {
+            color: #555;
+        }
+
+        ul {
+            line-height: 1.8;
+        }
+
+        .section-title {
+            margin-top: 0;
+        }
+
+        .error {
+            background: #fee2e2;
+            padding: 15px;
+            border-radius: 8px;
+            color: #991b1b;
+        }
+
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+<script defer src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</head>
+
+
+<body class="soc-page page-comparison">
+
+<header class="soc-nav"><a class="soc-brand" href="/"><span class="soc-mark">◈</span> SECURESCOPE <small>2.0</small></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/dashboard/">Dashboard</a><a href="/assessment">Assessment</a><a href="/findings/">Findings</a><a href="/history/">History</a><a href="/rules/">Rules</a></nav></header>
+
+
+<div class="container">
+
+    <h1>Scan Comparison</h1>
+
+
+    {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+    {% elif comparison %}
+
+        <div class="panel">
+
+            <h2>
+                {{ comparison.previous.target }}
+            </h2>
+
+            <p>
+                Previous Scan:
+                <strong>
+                    #{{ comparison.previous.id }}
+                </strong>
+            </p>
+
+            <p>
+                Current Scan:
+                <strong>
+                    #{{ comparison.current.id }}
+                </strong>
+            </p>
+
+        </div>
+
+
+        <!-- METRICS -->
+
+        <div class="panel">
+
+            <h2 class="section-title">
+                Security Metrics
+            </h2>
+
+            <div class="comparison-grid">
+
+                <div class="metric">
+
+                    <h3>Open Ports</h3>
+
+                    <div class="number">
+
+                        {{ comparison.previous.open_ports }}
+
+                        →
+
+                        {{ comparison.current.open_ports }}
+
+                    </div>
+
+                    <p class="change">
+
+                        {{ comparison.port_difference }}
+
+                    </p>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <h3>Findings</h3>
+
+                    <div class="number">
+
+                        {{ comparison.previous.finding_count }}
+
+                        →
+
+                        {{ comparison.current.finding_count }}
+
+                    </div>
+
+                    <p class="change">
+
+                        {{ comparison.finding_difference }}
+
+                    </p>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <h3>Risk Score</h3>
+
+                    <div class="number">
+
+                        {{ comparison.previous.risk_score }}
+
+                        →
+
+                        {{ comparison.current.risk_score }}
+
+                    </div>
+
+                    <p class="change">
+
+                        {{ comparison.risk_difference }}
+
+                    </p>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <h3>Risk Level</h3>
+
+                    <div class="number">
+
+                        {{ comparison.previous.risk_level }}
+
+                        →
+
+                        {{ comparison.current.risk_level }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PORT CHANGES -->
+
+        <div class="panel">
+
+            <h2 class="section-title">
+                Port Changes
+            </h2>
+
+
+            <h3>New Open Ports</h3>
+
+            {% if comparison.port_changes.added %}
+
+                <ul>
+
+                {% for port, protocol in comparison.port_changes.added %}
+
+                    <li>
+                        {{ port }}/{{ protocol }}
+                    </li>
+
+                {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <p>No new open ports.</p>
+
+            {% endif %}
+
+
+            <h3>Closed Ports</h3>
+
+            {% if comparison.port_changes.removed %}
+
+                <ul>
+
+                {% for port, protocol in comparison.port_changes.removed %}
+
+                    <li>
+                        {{ port }}/{{ protocol }}
+                    </li>
+
+                {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <p>No ports were closed.</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- FINDING CHANGES -->
+
+        <div class="panel">
+
+            <h2 class="section-title">
+                Finding Changes
+            </h2>
+
+
+            <h3>New Findings</h3>
+
+            {% if comparison.finding_changes.new %}
+
+                <ul>
+
+                {% for finding in comparison.finding_changes.new %}
+
+                    <li>
+                        {{ finding }}
+                    </li>
+
+                {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <p>No new findings.</p>
+
+            {% endif %}
+
+
+            <h3>Resolved Findings</h3>
+
+            {% if comparison.finding_changes.resolved %}
+
+                <ul>
+
+                {% for finding in comparison.finding_changes.resolved %}
+
+                    <li>
+                        {{ finding }}
+                    </li>
+
+                {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <p>No findings were removed.</p>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+
+</html>

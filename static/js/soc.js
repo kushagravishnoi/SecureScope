@@ -1,0 +1,1 @@
+document.querySelectorAll('.soc-nav nav a').forEach(a => {const path = location.pathname.replace(/\/$/, ''); const target = new URL(a.href).pathname.replace(/\/$/, ''); if (path === target || (target && path.startsWith(target + '/'))) a.setAttribute('aria-current','page');});

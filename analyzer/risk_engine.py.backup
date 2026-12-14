@@ -1,0 +1,148 @@
+# ==========================================
+# SECURESCOPE RISK ENGINE
+# ==========================================
+
+SEVERITY_WEIGHTS = {
+    "CRITICAL": 40,
+    "HIGH": 25,
+    "MEDIUM": 10,
+    "LOW": 5
+}
+
+
+def calculate_risk_score(findings):
+    """
+    Calculate the numerical risk score
+    from security findings.
+
+    Maximum score = 100.
+    """
+
+    score = 0
+
+    for finding in findings:
+
+        severity = finding.get(
+            "severity",
+            "LOW"
+        ).upper()
+
+        weight = SEVERITY_WEIGHTS.get(
+            severity,
+            0
+        )
+
+        score += weight
+
+    # Maximum risk score
+    if score > 100:
+        score = 100
+
+    return score
+
+
+def calculate_risk(findings):
+    """
+    Compatibility wrapper used by
+    the network assessment scanner.
+
+    This calls calculate_risk_score()
+    internally.
+    """
+
+    return calculate_risk_score(findings)
+
+
+def get_risk_level(score):
+    """
+    Convert numerical risk score
+    into a risk level.
+    """
+
+    if score >= 80:
+        return "CRITICAL"
+
+    elif score >= 60:
+        return "HIGH"
+
+    elif score >= 30:
+        return "MEDIUM"
+
+    else:
+        return "LOW"
+
+
+def analyze_risk(findings):
+    """
+    Perform complete risk analysis.
+
+    Returns a dictionary containing:
+
+        risk_score
+        risk_level
+    """
+
+    risk_score = calculate_risk_score(
+        findings
+    )
+
+    risk_level = get_risk_level(
+        risk_score
+    )
+
+    return {
+        "risk_score": risk_score,
+        "risk_level": risk_level
+    }
+
+
+# ==========================================
+# TEST PROGRAM
+# ==========================================
+
+if __name__ == "__main__":
+
+    sample_findings = [
+
+        {
+            "title": "Missing HSTS",
+            "severity": "MEDIUM"
+        },
+
+        {
+            "title": "Missing CSP",
+            "severity": "MEDIUM"
+        },
+
+        {
+            "title": "Missing Referrer Policy",
+            "severity": "LOW"
+        },
+
+        {
+            "title": "Exposed Database Service",
+            "severity": "HIGH"
+        }
+    ]
+
+    print("=" * 50)
+    print("SECURESCOPE RISK ENGINE TEST")
+    print("=" * 50)
+
+    result = analyze_risk(
+        sample_findings
+    )
+
+    print()
+    print("Findings     :", len(sample_findings))
+    print("Risk Score   :", result["risk_score"])
+    print("Risk Level   :", result["risk_level"])
+
+    print()
+    print("Individual Severity Weights:")
+
+    for severity, weight in SEVERITY_WEIGHTS.items():
+        print(f"  {severity:<10} = {weight}")
+
+    print()
+    print("=" * 50)

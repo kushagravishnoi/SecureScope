@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SecureScope - Findings</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: #111827;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 5px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(6, 1fr);
+
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow:
+                0 3px 10px rgba(
+                    0,
+                    0,
+                    0,
+                    0.08
+                );
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        select,
+        button {
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow:
+                0 3px 10px rgba(
+                    0,
+                    0,
+                    0,
+                    0.08
+                );
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f9fafb;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .critical {
+            background: #7f1d1d;
+            color: white;
+        }
+
+        .high {
+            background: #dc2626;
+            color: white;
+        }
+
+        .medium {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .low {
+            background: #16a34a;
+            color: white;
+        }
+
+        .info {
+            background: #6b7280;
+            color: white;
+        }
+
+        .status {
+            padding: 5px 9px;
+            border-radius: 6px;
+            background: #e5e7eb;
+        }
+
+        .details {
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 40px;
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+
+            .stats {
+                grid-template-columns:
+                    repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .stats {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+        }
+
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+<script defer src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</head>
+
+<body class="soc-page page-findings">
+
+<header class="soc-nav"><a class="soc-brand" href="/"><span class="soc-mark">◈</span> SECURESCOPE <small>2.0</small></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/dashboard/">Dashboard</a><a href="/assessment">Assessment</a><a href="/findings/">Findings</a><a href="/history/">History</a><a href="/rules/">Rules</a></nav></header>
+
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>Security Findings</h1>
+
+        <p>
+            Review and manage security findings
+            discovered during assessments.
+        </p>
+
+    </div>
+
+
+    <!-- ==============================
+         STATISTICS
+    =============================== -->
+
+    <div class="stats">
+
+        <div class="card">
+
+            <div>Total</div>
+
+            <div class="stat-number">
+                {{ statistics.total }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div>Critical</div>
+
+            <div class="stat-number">
+                {{ statistics.critical }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div>High</div>
+
+            <div class="stat-number">
+                {{ statistics.high }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div>Medium</div>
+
+            <div class="stat-number">
+                {{ statistics.medium }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div>Low</div>
+
+            <div class="stat-number">
+                {{ statistics.low }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div>Resolved</div>
+
+            <div class="stat-number">
+                {{ statistics.resolved }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==============================
+         FILTERS
+    =============================== -->
+
+    <div class="filters">
+
+        <form method="GET">
+
+            <label>
+                Severity:
+            </label>
+
+            <select name="severity">
+
+                <option value="">
+                    All
+                </option>
+
+                <option value="CRITICAL"
+                    {% if selected_severity == "CRITICAL" %}
+                    selected
+                    {% endif %}>
+                    Critical
+                </option>
+
+                <option value="HIGH"
+                    {% if selected_severity == "HIGH" %}
+                    selected
+                    {% endif %}>
+                    High
+                </option>
+
+                <option value="MEDIUM"
+                    {% if selected_severity == "MEDIUM" %}
+                    selected
+                    {% endif %}>
+                    Medium
+                </option>
+
+                <option value="LOW"
+                    {% if selected_severity == "LOW" %}
+                    selected
+                    {% endif %}>
+                    Low
+                </option>
+
+            </select>
+
+
+            <label>
+                Status:
+            </label>
+
+            <select name="status">
+
+                <option value="">
+                    All
+                </option>
+
+                <option value="Open"
+                    {% if selected_status == "Open" %}
+                    selected
+                    {% endif %}>
+                    Open
+                </option>
+
+                <option value="In Review"
+                    {% if selected_status == "In Review" %}
+                    selected
+                    {% endif %}>
+                    In Review
+                </option>
+
+                <option value="Resolved"
+                    {% if selected_status == "Resolved" %}
+                    selected
+                    {% endif %}>
+                    Resolved
+                </option>
+
+            </select>
+
+
+            <button type="submit">
+                Filter
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- ==============================
+         FINDINGS TABLE
+    =============================== -->
+
+    <div class="table-container">
+
+        {% if findings %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                    <th>Finding</th>
+
+                    <th>Severity</th>
+
+                    <th>Status</th>
+
+                    <th>Created</th>
+
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for finding in findings %}
+
+                <tr>
+
+                    <td>
+                        #{{ finding.id }}
+                    </td>
+
+
+                    <td>
+
+                        <strong>
+                            {{ finding.title }}
+                        </strong>
+
+                    </td>
+
+
+                    <td>
+
+                        <span class="badge
+                            {{ finding.severity|lower }}">
+
+                            {{ finding.severity }}
+
+                        </span>
+
+                    </td>
+
+
+                    <td>
+
+                        <span class="status">
+
+                            {{ finding.status }}
+
+                        </span>
+
+                    </td>
+
+
+                    <td>
+                        {{ finding.created_at }}
+                    </td>
+
+
+                    <td>
+
+                        <a
+                            class="details"
+                            href="/findings/{{ finding.id }}"
+                        >
+                            View
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+
+            <h3>No findings found</h3>
+
+            <p>
+                No findings match the selected filters.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

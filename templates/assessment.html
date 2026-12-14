@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SecureScope Assessment</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            padding: 40px;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #eef2ff,
+                    #f8fafc
+                );
+
+            color: #1e293b;
+        }
+
+
+        .container {
+
+            max-width: 900px;
+
+            margin: auto;
+
+            background: white;
+
+            padding: 35px;
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 10px 35px
+                rgba(0, 0, 0, 0.08);
+        }
+
+
+        .header {
+
+            margin-bottom: 30px;
+        }
+
+
+        .header h1 {
+
+            margin: 0;
+
+            font-size: 32px;
+        }
+
+
+        .subtitle {
+
+            color: #64748b;
+
+            margin-top: 8px;
+        }
+
+
+        /* Scan Type */
+
+        .scan-types {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+            gap: 15px;
+
+            margin-bottom: 25px;
+        }
+
+
+        .scan-option {
+
+            border: 2px solid #e2e8f0;
+
+            border-radius: 12px;
+
+            padding: 20px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+
+        .scan-option:hover {
+
+            border-color: #6366f1;
+
+            transform:
+                translateY(-2px);
+        }
+
+
+        .scan-option input {
+
+            margin-right: 8px;
+        }
+
+
+        .scan-title {
+
+            font-weight: bold;
+
+            font-size: 18px;
+
+            margin-bottom: 6px;
+        }
+
+
+        .scan-description {
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+        }
+
+
+        /* Input */
+
+        label {
+
+            display: block;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+        }
+
+
+        input[type="text"] {
+
+            width: 100%;
+
+            padding: 14px;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 8px;
+
+            font-size: 16px;
+
+            outline: none;
+        }
+
+
+        input[type="text"]:focus {
+
+            border-color: #6366f1;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(99, 102, 241, 0.1);
+        }
+
+
+        .hint {
+
+            color: #64748b;
+
+            font-size: 13px;
+
+            margin-top: 7px;
+
+            margin-bottom: 20px;
+        }
+
+
+        /* Button */
+
+        button {
+
+            width: 100%;
+
+            padding: 14px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #4f46e5;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+
+        button:hover {
+
+            background: #4338ca;
+        }
+
+
+        /* Error */
+
+        .error {
+
+            margin-top: 25px;
+
+            padding: 15px;
+
+            border-radius: 8px;
+
+            background: #fee2e2;
+
+            color: #991b1b;
+
+            border: 1px solid #fecaca;
+        }
+
+
+        /* Results */
+
+        .result {
+
+            margin-top: 35px;
+
+            border-top:
+                1px solid #e2e8f0;
+
+            padding-top: 30px;
+        }
+
+
+        .result h2 {
+
+            margin-top: 0;
+        }
+
+
+        .metrics {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 15px;
+
+            margin-top: 20px;
+        }
+
+
+        .metric {
+
+            padding: 18px;
+
+            border-radius: 10px;
+
+            background: #f8fafc;
+
+            border:
+                1px solid #e2e8f0;
+        }
+
+
+        .metric-title {
+
+            color: #64748b;
+
+            font-size: 13px;
+
+            margin-bottom: 6px;
+        }
+
+
+        .metric-value {
+
+            font-size: 22px;
+
+            font-weight: bold;
+        }
+
+
+        /* Risk */
+
+        .risk-box {
+
+            margin-top: 25px;
+
+            padding: 20px;
+
+            border-radius: 10px;
+
+            background: #f8fafc;
+
+            border:
+                1px solid #e2e8f0;
+        }
+
+
+        .risk-score {
+
+            font-size: 32px;
+
+            font-weight: bold;
+        }
+
+
+        .risk-level {
+
+            display: inline-block;
+
+            margin-top: 8px;
+
+            padding: 6px 12px;
+
+            border-radius: 20px;
+
+            background: #e2e8f0;
+
+            font-weight: bold;
+
+        }
+
+
+        /* Findings */
+
+        .findings {
+
+            margin-top: 25px;
+        }
+
+
+        .finding {
+
+            padding: 18px;
+
+            margin-top: 12px;
+
+            border-radius: 10px;
+
+            background: #f8fafc;
+
+            border-left: 5px solid #94a3b8;
+        }
+
+
+        .finding-title {
+
+            font-weight: bold;
+
+            margin-bottom: 7px;
+        }
+
+
+        .finding-description {
+
+            color: #64748b;
+
+            line-height: 1.5;
+        }
+
+
+        .severity {
+
+            display: inline-block;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+
+            padding: 4px 9px;
+
+            border-radius: 12px;
+
+            background: #e2e8f0;
+        }
+
+
+        /* Responsive */
+
+        @media (max-width: 700px) {
+
+            body {
+
+                padding: 15px;
+            }
+
+
+            .container {
+
+                padding: 20px;
+            }
+
+
+            .scan-types {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .metrics {
+
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+<script defer src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</head>
+
+
+<body class="soc-page page-assessment">
+<header class="soc-nav"><a class="soc-brand" href="/"><span class="soc-mark">◈</span> SECURESCOPE <small>2.0</small></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/dashboard/">Dashboard</a><a href="/assessment">Assessment</a><a href="/findings/">Findings</a><a href="/history/">History</a><a href="/rules/">Rules</a></nav></header>
+
+
+<div class="container">
+
+
+    <!-- ============================= -->
+    <!-- HEADER -->
+    <!-- ============================= -->
+
+    <div class="header">
+
+        <h1>
+            SecureScope Assessment
+        </h1>
+
+        <p class="subtitle">
+
+            Automated Network &
+            Domain Security Assessment
+
+        </p>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- SCAN FORM -->
+    <!-- ============================= -->
+
+    <form method="POST">
+
+
+        <h3>
+            Select Assessment Type
+        </h3>
+
+
+        <div class="scan-types">
+
+
+            <!-- NETWORK -->
+
+            <label class="scan-option">
+
+                <input
+                    type="radio"
+                    name="scan_type"
+                    value="network"
+
+                    {% if scan_type == "network" %}
+                        checked
+                    {% endif %}
+                >
+
+                <div class="scan-title">
+
+                    Network / IP Scan
+
+                </div>
+
+                <div class="scan-description">
+
+                    Discover reachable assets,
+                    common TCP ports,
+                    services and
+                    basic security findings.
+
+                </div>
+
+            </label>
+
+
+            <!-- DOMAIN -->
+
+            <label class="scan-option">
+
+                <input
+                    type="radio"
+                    name="scan_type"
+                    value="domain"
+
+                    {% if scan_type == "domain" %}
+                        checked
+                    {% endif %}
+                >
+
+                <div class="scan-title">
+
+                    Domain Security Scan
+
+                </div>
+
+                <div class="scan-description">
+
+                    Analyze DNS resolution,
+                    HTTP/HTTPS services,
+                    security headers and
+                    SSL/TLS configuration.
+
+                </div>
+
+            </label>
+
+
+        </div>
+
+
+        <!-- TARGET -->
+
+        <label for="target">
+
+            Target
+
+        </label>
+
+
+        <input
+            type="text"
+            id="target"
+            name="target"
+
+            placeholder="127.0.0.1 or example.com"
+
+            required
+        >
+
+
+        <div class="hint">
+
+            Use only systems or domains
+            that you own or are authorized
+            to assess.
+
+        </div>
+
+
+        <button type="submit">
+
+            Start Security Assessment
+
+        </button>
+
+
+    </form>
+
+
+    <!-- ============================= -->
+    <!-- ERROR -->
+    <!-- ============================= -->
+
+    {% if error %}
+
+    <div class="error">
+
+        <strong>
+            Assessment Error:
+        </strong>
+
+        {{ error }}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ============================= -->
+    <!-- RESULTS -->
+    <!-- ============================= -->
+
+    {% if result %}
+
+
+    <div class="result">
+
+
+        <h2>
+            Assessment Results
+        </h2>
+
+
+        <!-- DOMAIN RESULT -->
+
+        {% if scan_type == "domain" %}
+
+
+            <p>
+
+                <strong>Domain:</strong>
+
+                {{ result.domain }}
+
+            </p>
+
+
+            <p>
+
+                <strong>IP Address:</strong>
+
+                {{ result.ip_address }}
+
+            </p>
+
+
+            <!-- Metrics -->
+
+            <div class="metrics">
+
+
+                <div class="metric">
+
+                    <div class="metric-title">
+
+                        Findings
+
+                    </div>
+
+                    <div class="metric-value">
+
+                        {{ result.findings|length }}
+
+                    </div>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <div class="metric-title">
+
+                        Risk Score
+
+                    </div>
+
+                    <div class="metric-value">
+
+                        {{ result.risk.risk_score }}
+
+                    </div>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <div class="metric-title">
+
+                        Risk Level
+
+                    </div>
+
+                    <div class="metric-value">
+
+                        {{ result.risk.risk_level }}
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- HTTP -->
+
+            <div class="risk-box">
+
+                <strong>
+                    HTTP Status:
+                </strong>
+
+                {% if result.http.success %}
+
+                    {{ result.http.status_code }}
+
+                {% else %}
+
+                    Unavailable
+
+                {% endif %}
+
+
+                <br><br>
+
+
+                <strong>
+                    HTTPS Status:
+                </strong>
+
+                {% if result.https.success %}
+
+                    {{ result.https.status_code }}
+
+                {% else %}
+
+                    Unavailable
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- SSL -->
+
+            {% if result.ssl_tls %}
+
+            <div class="risk-box">
+
+                <strong>
+                    TLS Version:
+                </strong>
+
+                {{ result.ssl_tls.tls_version }}
+
+                <br><br>
+
+                <strong>
+                    Certificate:
+                </strong>
+
+                {% if result.ssl_tls.certificate_valid is sameas true %}
+
+                    Valid
+
+                {% else %}
+
+                    {% if result.ssl_tls.certificate_valid is sameas false %}Invalid{% else %}Not verified{% endif %}
+
+                {% endif %}
+
+                <br><br>
+
+                <strong>
+                    Days Remaining:
+                </strong>
+
+                {{ result.ssl_tls.days_remaining if result.ssl_tls.days_remaining is not none else "Unknown" }}
+
+            </div>
+
+            {% endif %}
+
+
+            {% if result.scan_warnings %}
+            <div class="risk-box"><strong>Scan limitations:</strong>
+            {% for warning in result.scan_warnings %}<p>{{ warning }}</p>{% endfor %}
+            </div>{% endif %}
+            {% if result.database_error %}<p>History save failed: {{ result.database_error }}</p>{% endif %}
+            <!-- FINDINGS -->
+
+            <div class="findings">
+
+                <h3>
+                    Security Findings
+                </h3>
+
+
+                {% if result.findings %}
+
+
+                    {% for finding in result.findings %}
+
+
+                    <div class="finding">
+
+
+                        <div class="severity">
+
+                            {{ finding.severity }}
+
+                        </div>
+
+
+                        <div class="finding-title">
+
+                            {{ finding.title }}
+
+                        </div>
+
+
+                        <div class="finding-description">
+
+                            {{ finding.description }}
+
+                        </div>
+
+
+                    </div>
+
+
+                    {% endfor %}
+
+
+                {% else %}
+
+                    <p>
+                        No security findings detected.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+        <!-- NETWORK RESULT -->
+
+        {% else %}
+
+
+            <div class="metrics">
+
+
+                <div class="metric">
+
+                    <div class="metric-title">
+
+                        Open Ports
+
+                    </div>
+
+                    <div class="metric-value">
+
+                        {{ result.open_ports }}
+
+                    </div>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <div class="metric-title">
+
+                        Findings
+
+                    </div>
+
+                    <div class="metric-value">
+
+                        {{ result.findings }}
+
+                    </div>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <div class="metric-title">
+
+                        Risk Score
+
+                    </div>
+
+                    <div class="metric-value">
+
+                        {{ result.risk_score }}
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="risk-box">
+
+                <strong>
+                    Risk Level:
+                </strong>
+
+                <span class="risk-level">
+
+                    {{ result.risk_level }}
+
+                </span>
+
+            </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+    {% endif %}
+
+
+</div>
+
+
+</body>
+
+</html>

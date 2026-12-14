@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Scan Details - SecureScope</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #1f2937;
+        }
+
+        /* ==============================
+           NAVBAR
+        ============================== */
+
+        .navbar {
+            background: #111827;
+            color: white;
+            padding: 18px 30px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        /* ==============================
+           HEADER
+        ============================== */
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .target {
+            font-family: monospace;
+            background: #e5e7eb;
+            padding: 5px 9px;
+            border-radius: 5px;
+        }
+
+        /* ==============================
+           SUMMARY CARDS
+        ============================== */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+        }
+
+        .card-title {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        /* ==============================
+           GENERAL PANEL
+        ============================== */
+
+        .panel {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+        }
+
+        /* ==============================
+           RISK
+        ============================== */
+
+        .risk-low {
+            color: #166534;
+        }
+
+        .risk-medium {
+            color: #92400e;
+        }
+
+        .risk-high {
+            color: #b91c1c;
+        }
+
+        .risk-critical {
+            color: #7f1d1d;
+        }
+
+        /* ==============================
+           TABLE
+        ============================== */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th {
+            background: #f9fafb;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        /* ==============================
+           SEVERITY
+        ============================== */
+
+        .severity {
+            font-weight: bold;
+        }
+
+        .critical {
+            color: #7f1d1d;
+        }
+
+        .high {
+            color: #b91c1c;
+        }
+
+        .medium {
+            color: #92400e;
+        }
+
+        .low {
+            color: #166534;
+        }
+
+        .info {
+            color: #374151;
+        }
+
+        /* ==============================
+           FINDING BOX
+        ============================== */
+
+        .finding {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 15px;
+        }
+
+        .finding-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .finding-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-critical {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .badge-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-info {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .finding-section {
+            margin-top: 15px;
+        }
+
+        .finding-section strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .evidence {
+            background: #f3f4f6;
+            padding: 12px;
+            border-radius: 7px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        /* ==============================
+           BUTTON
+        ============================== */
+
+        .button {
+            display: inline-block;
+            background: #111827;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        .button:hover {
+            background: #374151;
+        }
+
+        /* ==============================
+           RESPONSIVE
+        ============================== */
+
+        @media (max-width: 900px) {
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+        }
+
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+<script defer src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</head>
+
+
+<body class="soc-page page-scan_details">
+
+
+<!-- =====================================
+     NAVIGATION
+====================================== -->
+
+<header class="soc-nav"><a class="soc-brand" href="/"><span class="soc-mark">◈</span> SECURESCOPE <small>2.0</small></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/dashboard/">Dashboard</a><a href="/assessment">Assessment</a><a href="/findings/">Findings</a><a href="/history/">History</a><a href="/rules/">Rules</a></nav></header>
+
+
+<div class="container">
+
+
+    <!-- =================================
+         PAGE HEADER
+    ================================== -->
+
+    <div class="page-header">
+
+        <h1>
+            Scan Details
+        </h1>
+
+        <p>
+
+            Assessment
+            <strong>#{{ assessment["id"] }}</strong>
+
+            for
+
+            <span class="target">
+                {{ assessment["target"] }}
+            </span>
+
+        </p>
+
+    </div>
+
+
+    <!-- =================================
+         SUMMARY CARDS
+    ================================== -->
+
+    <div class="cards">
+
+
+        <!-- Risk Score -->
+
+        <div class="card">
+
+            <div class="card-title">
+                Risk Score
+            </div>
+
+            <div class="card-value">
+                {{ risk_score }}
+            </div>
+
+        </div>
+
+
+        <!-- Risk Level -->
+
+        <div class="card">
+
+            <div class="card-title">
+                Risk Level
+            </div>
+
+            <div
+                class="card-value
+                risk-{{ risk_level|lower }}"
+            >
+
+                {{ risk_level }}
+
+            </div>
+
+        </div>
+
+
+        <!-- Assets -->
+
+        <div class="card">
+
+            <div class="card-title">
+                Assets
+            </div>
+
+            <div class="card-value">
+                {{ assets|length }}
+            </div>
+
+        </div>
+
+
+        <!-- Findings -->
+
+        <div class="card">
+
+            <div class="card-title">
+                Findings
+            </div>
+
+            <div class="card-value">
+                {{ findings|length }}
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =================================
+         ASSESSMENT INFORMATION
+    ================================== -->
+
+    <div class="panel">
+
+        <h2>
+            Assessment Information
+        </h2>
+
+        <table>
+
+            <tr>
+
+                <th>
+                    Assessment ID
+                </th>
+
+                <td>
+                    #{{ assessment["id"] }}
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th>
+                    Target
+                </th>
+
+                <td>
+                    {{ assessment["target"] }}
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th>
+                    Target Type
+                </th>
+
+                <td>
+                    {{ assessment["target_type"] }}
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th>
+                    Status
+                </th>
+
+                <td>
+                    {{ assessment["status"] }}
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th>
+                    Started
+                </th>
+
+                <td>
+                    {{ assessment["started_at"] }}
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th>
+                    Completed
+                </th>
+
+                <td>
+                    {{ assessment["completed_at"] or "Not completed" }}
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+
+    <!-- =================================
+         ASSETS
+    ================================== -->
+
+    <div class="panel">
+
+        <h2>
+            Discovered Assets
+        </h2>
+
+
+        {% if assets %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Target
+                        </th>
+
+                        <th>
+                            Hostname
+                        </th>
+
+                        <th>
+                            IP Address
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Response Time
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for asset in assets %}
+
+                    <tr>
+
+                        <td>
+                            {{ asset["target"] }}
+                        </td>
+
+                        <td>
+                            {{ asset["hostname"] or "-" }}
+                        </td>
+
+                        <td>
+                            {{ asset["ip_address"] or "-" }}
+                        </td>
+
+                        <td>
+                            {{ asset["status"] }}
+                        </td>
+
+                        <td>
+
+                            {% if asset["response_time"] is not none %}
+
+                                {{ asset["response_time"] }} ms
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <p>
+                No assets recorded for this assessment.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =================================
+         PORTS
+    ================================== -->
+
+    <div class="panel">
+
+        <h2>
+            Detected Services & Ports
+        </h2>
+
+
+        {% if ports %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Port
+                        </th>
+
+                        <th>
+                            Protocol
+                        </th>
+
+                        <th>
+                            State
+                        </th>
+
+                        <th>
+                            Service
+                        </th>
+
+                        <th>
+                            Version
+                        </th>
+
+                        <th>
+                            Banner
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for port in ports %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ port["port"] }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ port["protocol"] }}
+                        </td>
+
+                        <td>
+                            {{ port["state"] }}
+                        </td>
+
+                        <td>
+                            {{ port["service"] or "-" }}
+                        </td>
+
+                        <td>
+                            {{ port["version"] or "-" }}
+                        </td>
+
+                        <td>
+                            {{ port["banner"] or "-" }}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <p>
+                No port information was recorded.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =================================
+         FINDINGS
+    ================================== -->
+
+    <div class="panel">
+
+        <h2>
+            Security Findings
+        </h2>
+
+
+        {% if findings %}
+
+
+            {% for finding in findings %}
+
+            <div class="finding">
+
+
+                <div class="finding-header">
+
+                    <div class="finding-title">
+
+                        {{ finding["title"] }}
+
+                    </div>
+
+
+                    <div>
+
+                        <span
+                            class="badge
+                            badge-{{ finding['severity']|lower }}"
+                        >
+
+                            {{ finding["severity"] }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Description -->
+
+                <div class="finding-section">
+
+                    <strong>
+                        Description
+                    </strong>
+
+                    <div>
+                        {{ finding["description"] or "-" }}
+                    </div>
+
+                </div>
+
+
+                <!-- Evidence -->
+
+                <div class="finding-section">
+
+                    <strong>
+                        Evidence
+                    </strong>
+
+                    <div class="evidence">
+
+                        {{ finding["evidence"] or "No evidence recorded." }}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Recommendation -->
+
+                <div class="finding-section">
+
+                    <strong>
+                        Recommendation
+                    </strong>
+
+                    <div>
+                        {{ finding["recommendation"] or "-" }}
+                    </div>
+
+                </div>
+
+
+                <!-- Status -->
+
+                <div class="finding-section">
+
+                    <strong>
+                        Status
+                    </strong>
+
+                    <div>
+                        {{ finding["status"] }}
+                    </div>
+
+                </div>
+
+
+            </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <p>
+                No security findings were generated
+                during this assessment.
+            </p>
+
+        {% endif %}
+
+
+    </div>
+
+
+    <!-- =================================
+         BACK BUTTON
+    ================================== -->
+
+    <a
+    href="/history/"
+    class="button"
+>
+    ← Back to Scan History
+</a>
+
+<a
+    href="/reports/generate/{{ assessment['id'] }}"
+    class="button"
+    style="margin-left: 10px;"
+>
+    📄 Generate PDF Report
+</a>
+
+
+</div>
+
+</body>
+
+</html>

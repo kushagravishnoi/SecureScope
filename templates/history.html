@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta charset="UTF-8">
+
+    <title>Scan History - SecureScope</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .navbar {
+            background: #111827;
+            color: white;
+            padding: 18px 30px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .search {
+            margin-bottom: 25px;
+        }
+
+        .search input {
+            padding: 10px;
+            width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #111827;
+            color: white;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f4f6;
+        }
+
+        .risk {
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 30px;
+            text-align: center;
+            color: #666;
+        }
+
+    </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+<script defer src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</head>
+
+<body class="soc-page page-history">
+
+<header class="soc-nav"><a class="soc-brand" href="/"><span class="soc-mark">◈</span> SECURESCOPE <small>2.0</small></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/dashboard/">Dashboard</a><a href="/assessment">Assessment</a><a href="/findings/">Findings</a><a href="/history/">History</a><a href="/rules/">Rules</a></nav></header>
+
+
+<div class="container">
+
+    <h1>Scan History</h1>
+
+    <p>
+        Review previous security assessments performed by SecureScope.
+    </p>
+
+
+    <div class="panel">
+
+        <form method="GET" class="search">
+
+            <input
+                type="text"
+                name="target"
+                placeholder="Filter by target..."
+                value="{{ target }}"
+            >
+
+            <button type="submit">
+                Search
+            </button>
+
+        </form>
+
+
+        {% if history %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                    <th>Target</th>
+
+                    <th>Type</th>
+
+                    <th>Ports</th>
+
+                    <th>Findings</th>
+
+                    <th>Risk Score</th>
+
+                    <th>Risk Level</th>
+
+                    <th>Status</th>
+
+                    <th>Date</th>
+                    
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+            {% for scan in history %}
+
+                <tr>
+
+                    <td>
+                        #{{ scan.id }}
+                    </td>
+
+                    <td>
+                        {{ scan.target }}
+                    </td>
+
+                    <td>
+                        {{ scan.target_type }}
+                    </td>
+
+                    <td>
+                        {{ scan.open_ports }}
+                    </td>
+
+                    <td>
+                        {{ scan.finding_count }}
+                    </td>
+
+                    <td>
+                        {{ scan.risk_score }}
+                    </td>
+
+                    <td class="risk">
+                        {{ scan.risk_level }}
+                    </td>
+
+                    <td>
+                        {{ scan.status }}
+                    </td>
+
+                    <td>
+                        {{ scan.started_at }}
+                    </td>
+
+                    <td>
+
+                    <a href="/history/scan/{{ scan.id }}">
+                    View
+                   
+                </a>
+
+                     </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+
+            No scan history available.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+
+</html>
